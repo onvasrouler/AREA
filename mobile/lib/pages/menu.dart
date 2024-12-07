@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-//import 'package:area/constant/constant.dart';
-//import 'package:go_router/go_router.dart';
+import 'package:area/constant/constant.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -20,12 +19,12 @@ class _MenuPageState extends State<MenuPage> {
   @override
     Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 241, 237, 233),
+      backgroundColor: backgroundColor,
       body: Stack(
         children: [
           Center(
             child: ListView.builder(
-              itemCount: 6,
+              itemCount: services.length + 1,
               itemBuilder:(context, index) {
                 if (index == 0) {
                   return SizedBox(
@@ -33,35 +32,7 @@ class _MenuPageState extends State<MenuPage> {
                     child: Row(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.only(left: 25),
-                          child: GestureDetector(
-                            onTap: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (context) => ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ).then((_) {
-                                setState(() {});
-                              });
-                            },
-                            child: Container(
-                              height: 50,
-                              width: 80,
-                              decoration: BoxDecoration(
-                                color: const Color.fromARGB(255, 225, 220, 216),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: const Center(
-                                child: Text("Reactions"),
-                              )
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 200.0),
+                          padding: const EdgeInsets.only(left: 300.0),
                           child: PopupMenuButton<String>(
                             icon: const CircleAvatar(
                               backgroundColor: Color.fromARGB(255, 225, 220, 216),
@@ -69,7 +40,7 @@ class _MenuPageState extends State<MenuPage> {
                             ),
                             onSelected: (String value) {
                               if (value == 'logout') {
-                                GoRouter.of(context).go('/signIn');
+                                GoRouter.of(context).push('/signIn');
                               }
                             },
                             itemBuilder: (BuildContext context) {
@@ -88,7 +59,7 @@ class _MenuPageState extends State<MenuPage> {
                                 ),
                               ];
                             },
-                            color: const Color.fromARGB(255, 241, 237, 233),
+                            color: containerColor,
                           ),
                         ),
                       ],
@@ -97,19 +68,39 @@ class _MenuPageState extends State<MenuPage> {
                 }
                 return Column(
                   children: [
-                    Container(
-                      width: 300,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 241, 237, 233),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 10,
-                            spreadRadius: 5,
+                    GestureDetector(
+                      onTap: () 
+                      {
+                        if (services[index - 1].connected) {
+                          currentActionService = index - 1;
+                          GoRouter.of(context).push('/action');
+                        } else {
+                          //methode pour se connecter (fonction orientation)
+                          //si reussi ->
+                          // currentActionService = index - 1;
+                          //aller page de action
+                        }
+                      },
+                      child:Container(
+                        width: 300,
+                        height: 300,
+                        decoration: BoxDecoration(
+                          //couleur index
+                          //image index
+                          color: services[index - 1].color,
+                          image: DecorationImage(
+                            image: AssetImage(services[index - 1].image),
+                            fit: BoxFit.fitWidth,
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(
