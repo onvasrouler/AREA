@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:area/constant/constant.dart';
 import 'package:area/provider/auth.service.dart';
+import 'package:area/provider/user.service.dart';
 
 class ReactionPage extends StatefulWidget {
   const ReactionPage({super.key});
@@ -24,6 +25,16 @@ class _ReactionPageState extends State<ReactionPage> {
 
     if (response) {
       GoRouter.of(context).push('/login');
+    }
+  }
+
+  final userService = UserService();
+
+  Future<void> _server() async {
+    final response = await userService.getServer();
+
+    if (response) {
+      GoRouter.of(context).push('/server');
     }
   }
 
@@ -93,8 +104,13 @@ class _ReactionPageState extends State<ReactionPage> {
                       onTap: () 
                       {
                         currentReaction = index - 1;
-                        //si l'envois au back sest bien dérouler
-                        GoRouter.of(context).push('/success');
+
+                        if (services[currentReactionService].reaction[currentReaction] == "Message in a channel" && services[currentAction].name == "Discord") {
+                          _server();
+                        } else {
+                          //si l'envois au back sest bien dérouler
+                          GoRouter.of(context).push('/success');
+                        }
                       },
                       child:Container(
                         width: 300,
