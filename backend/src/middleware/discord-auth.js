@@ -2,19 +2,19 @@ const api_formatter = require("./api-formatter.js");
 const axios = require("axios");
 const discordBot = require("../utils/discord.js");
 
-async function discordAuth(req, res, next) {
+async function discordGuilds(req, res, next) {
     try {
-        req.guilds = null;
+        req.discordUser = null;
 
-        let discordCachedData = req.cachedData.data.discordCachedData;
+        let discordUserCachedData = req.cachedData.data.discordUserCachedData;
         if (!req.user || req.user == null) // if the user is not logged in
             return api_formatter(req, res, 401, "notloggedin", "you are not logged in", null, null, null); // return a 401 error
         if (!req.user.discord_token.access_token) // if the user doesn't have a discord token
             return api_formatter(req, res, 401, "discordNotLoggedin", "you are not logged in using discord", null, null, null); // return a 401 error
         if (req.user.discord_token.expires_at < Date.now())
             return api_formatter(req, res, 401, "tokenExpired", "your discord token is expired", null, null, null); // return a 401 error
-        if (!discordCachedData || (discordCachedData.updatedAt + 1000) < Date.now()) {
-            const userServers = await axios.get("https://discord.com/api/users/@me/guilds", {
+        if (!discordUserCachedData || (discordUserCachedData.updatedAt + 1000) < Date.now()) {
+            const userServers = await axios.get("https://discord.com/api/users/@me", {
                 headers: {
                     Authorization: `Bearer ${req.user.discord_token.access_token}`,
                 },
@@ -26,18 +26,12 @@ async function discordAuth(req, res, next) {
             };
             req.cachedData.data = {
                 ...req.cachedData.data,
-                discordCachedData: DiscordData
+                discordUserCachedData: DiscordData
             };
             await req.cachedData.save();
-            discordCachedData = DiscordData;
+            discordUserCachedData = DiscordData;
         }
-        const userGuilds = discordCachedData.data;
-        const botGuilds = Array.from(discordBot.guilds.cache.values()).map((guild) => guild.id);
-        const matchingGuilds = userGuilds.filter((guild) => {
-            const hasAdminPermission = (BigInt(guild.permissions) & BigInt(0x8)) === BigInt(0x8);
-            return botGuilds.includes(guild.id) && hasAdminPermission;
-        });
-        req.guilds = matchingGuilds;
+        req.discordUser = discordUserCachedData.data;
         return next();
     } catch (err) {
         console.error(err);
@@ -45,4 +39,4 @@ async function discordAuth(req, res, next) {
     }
 }
 
-module.exports = discordAuth;
+module.exports = discordGuilds;
