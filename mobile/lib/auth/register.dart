@@ -38,17 +38,20 @@ class _RegisterState extends State<RegisterPage> {
     final response = await authService.register(_email.text, _username.text, _password.text);
 
     if (response) {
-      GoRouter.of(context).push('/menu');
+      showSnackBar(context, "A mail has been send", true);
+      GoRouter.of(context).push('/checkEmail');
+    } else {
+      showSnackBar(context, "Error", false);
     }
   }
 
   final GoogleLoginService googleLoginService = GoogleLoginService();
 
   Future<void> _loginGoogle() async {
-    //final response = await googleSignInService.signInWithGoogle(context);
-    //if (response) {
-    //  GoRouter.of(context).push('/menu');
-    //}
+    final response = await googleLoginService.loginWithGoogle(context);
+    if (response) {
+      GoRouter.of(context).push('/menu');
+    }
   }
 
   @override
@@ -87,7 +90,7 @@ class _RegisterState extends State<RegisterPage> {
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: _username,
                     decoration: const InputDecoration(
@@ -95,7 +98,7 @@ class _RegisterState extends State<RegisterPage> {
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: _password,
                     obscureText: true,
@@ -103,28 +106,58 @@ class _RegisterState extends State<RegisterPage> {
                       labelText: 'Password',
                       border: OutlineInputBorder(),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: _register,
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
-                      backgroundColor: buttonColor,
-                      foregroundColor: Colors.black,
-                      side: const BorderSide(color: Colors.black),
+                  ),                  
+                  const SizedBox(height: 15),
+                  GestureDetector(
+                    onTap: _register,
+                    child: Container(
+                      width: 250,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: buttonColor,
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "Register",
+                          style: TextStyle(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
                     ),
-                    child : const Text('Register'),
                   ),
                   const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    onPressed: _loginGoogle,
-                    icon: const Icon(Icons.g_mobiledata),
-                    label: const Text('Continue with Google'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: buttonColor,
-                      foregroundColor: Colors.black,
-                      minimumSize: const Size(double.infinity, 50),
-                      side: const BorderSide(color: Colors.black),
+                  GestureDetector(
+                    onTap: _loginGoogle,
+                    child: Container(
+                      width: 250,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white,
+                        border: Border.all(
+                          color: Colors.grey,
+                          width: 2,
+                        )
+                      ),
+                      child: Center(
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 10),
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Image.asset(
+                                'assets/g-logo.png',
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            const SizedBox(width: 30),
+                            const Text("Continue with Google"),
+                          ],
+                        )
+                      ),
                     ),
                   ),
                 ],
@@ -132,8 +165,8 @@ class _RegisterState extends State<RegisterPage> {
             ),
           ),
           Positioned(
-            top: 40,
-            left: 20,
+            top: 60,
+            left: 10,
             child: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () {
